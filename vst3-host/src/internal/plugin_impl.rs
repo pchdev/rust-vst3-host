@@ -2602,6 +2602,7 @@ impl PluginInternal for PluginImpl {
                             is_bypass: (info.flags & ParameterInfo_::ParameterFlags_::kIsBypass)
                                 != 0,
                             flags: info.flags as u32,
+                            unit_id: info.unitId,
                         };
                         params.push(param);
                     }
