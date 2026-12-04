@@ -149,6 +149,24 @@ impl ControllerState {
         }
     }
 
+    /// `normalized` as the plugin itself shows parameter `id` (`getParamStringByValue`):
+    /// `"440.00 Hz"`, `"-6.0 dB"`, `"Sine"`. A controller call, so from the control thread.
+    pub(crate) fn format_parameter(&self, id: u32, normalized: f64) -> Result<String> {
+        let controller = self
+            .controller
+            .as_ref()
+            .ok_or_else(|| Error::Other("the plugin was destroyed".to_string()))?;
+        unsafe {
+            let mut buf: String128 = std::mem::zeroed();
+            if controller.getParamStringByValue(id, normalized, &mut buf) == kResultOk {
+                return Ok(crate::internal::utils::vst_string_to_string(&buf));
+            }
+        }
+        Err(Error::InvalidParameter(format!(
+            "Plugin could not format parameter {id}"
+        )))
+    }
+
     pub(crate) fn control_thread(&self) -> ThreadId {
         self.control_thread
     }

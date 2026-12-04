@@ -86,6 +86,13 @@ impl StateHandle {
         self.checked_state()?.save_state()
     }
 
+    /// `normalized` as the plugin itself shows parameter `id`, as
+    /// [`Plugin::format_parameter`](crate::Plugin::format_parameter) does, while the plugin is
+    /// owned elsewhere (processing on the audio thread). On the thread that loaded it.
+    pub fn format_parameter(&self, id: u32, normalized: f64) -> Result<String> {
+        self.checked_state()?.format_parameter(id, normalized)
+    }
+
     /// The plugin's state with its `uid` and name, as
     /// [`Plugin::save_preset`](crate::Plugin::save_preset) writes it to a file.
     pub fn save_preset(&self) -> Result<PluginPreset> {
