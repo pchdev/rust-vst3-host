@@ -167,6 +167,25 @@ impl ControllerState {
         )))
     }
 
+    /// The normalized value the plugin reads in `text` for parameter `id`
+    /// (`getParamValueByString`): what `format_parameter` shows, back. From the control thread.
+    pub(crate) fn parse_parameter(&self, id: u32, text: &str) -> Result<f64> {
+        let controller = self
+            .controller
+            .as_ref()
+            .ok_or_else(|| Error::Other("the plugin was destroyed".to_string()))?;
+        let wide: Vec<u16> = text.encode_utf16().chain(std::iter::once(0)).collect();
+        let mut normalized = 0f64;
+        let result = unsafe { controller.getParamValueByString(id, wide.as_ptr() as *mut _, &mut normalized) };
+        if result == kResultOk {
+            Ok(normalized)
+        } else {
+            Err(Error::InvalidParameter(format!(
+                "Plugin could not read {text:?} for parameter {id}"
+            )))
+        }
+    }
+
     pub(crate) fn control_thread(&self) -> ThreadId {
         self.control_thread
     }
